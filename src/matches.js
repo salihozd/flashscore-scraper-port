@@ -645,13 +645,29 @@ function lineupsPayload(data) {
 
 /** Per-player statistics. The feed tab is empty for football, so this
  * reads the two persisted queries the site uses: `epmsse` (the column
- * definitions and the squads) and `epmsd` (every value). */
+ * definitions and the squads) and `epmsd` (every value).
+ *
+ * Upstream publishes PMS data for football (live and finished) but NOT for
+ * basketball and most other sports — verified live across provider ids
+ * 1-10: `findEventPMSById` is null / entries empty even for finished NBA
+ * games. When no PMS exists the endpoint answers an empty box score
+ * (player_count: 0) rather than an error, matching the site's own empty
+ * tab. A hard safety net additionally swallows any leaked NotFound /
+ * BadRequest from the queries so a 404 upstream can never 404 the route. */
 async function getPlayerStatistics({ match } = {}) {
   const matchId = _mid(match);
+  const softPms = async (fn) => {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e instanceof F.FlashscoreNotFound || e instanceof F.FlashscoreBadRequest) return {};
+      throw e;
+    }
+  };
   const [core, meta, values] = await F.runParallel([
     async () => _core(matchId),
-    async () => F.getGraphqlOptional("epmsse", { eventId: matchId, projectId: 2 }),
-    async () => F.getGraphqlOptional("epmsd", { eventId: matchId, providerId: 7 }),
+    async () => softPms(() => F.getGraphqlOptional("epmsse", { eventId: matchId, projectId: 2 })),
+    async () => softPms(() => F.getGraphqlOptional("epmsd", { eventId: matchId, providerId: 7 })),
   ]);
   const result = _coreSummary(matchId, core);
   const holder = (meta || {}).findEventPMSById || {};
