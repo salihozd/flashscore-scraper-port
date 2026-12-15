@@ -1,0 +1,19 @@
+{
+  "name": "flashscore-scraper",
+  "version": "1.0.0",
+  "description": "Flashscore Scraper — unlimited live scores, stats, lineups & odds as clean JSON. Node.js port of omkarcloud/flashscore-scraper.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "smoke": "node test/smoke_fetch.js",
+    "check": "node --check server.js && for f in src/*.js; do node --check \"$f\"; done"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "undici": "^6.19.0"
+  },
+  "license": "MIT"
+}

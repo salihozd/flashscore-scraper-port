@@ -12,3 +12,8 @@ venv/
 /output/
 /debug/
 **/.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+.npm/
